@@ -327,7 +327,9 @@ class GridWorld:
 
 
     def _load_map(self, map_name):
-        map_path = f"env/src/maps/{map_name}.txt"
+        BASE_DIR = os.path.dirname(__file__)
+        map_path = os.path.join(BASE_DIR, "src", "maps", f"{map_name}.txt")
+        # map_path = f"env/src/maps/{map_name}.txt"
         if not os.path.exists(map_path):
             raise FileNotFoundError(f"Map file not found: {map_path}")
 
@@ -411,15 +413,27 @@ class GridWorld:
             if not pygame.get_init():
                 pygame.init()
 
-            icon_path = "env/src/icons/"
+            # icon_path = "env/src/icons/"
+
+            BASE_DIR = os.path.dirname(__file__)
+            icon_path = os.path.join(BASE_DIR, "src", "icons")
+
+            # self._images = {
+            #     'grass': self._load_image
+            #     'rock': self._load_image(icon_path + "rock.png", 'rock'),
+            #     'bush': self._load_image(icon_path + "bush.png", 'bush'),
+            #     'target': self._load_image(icon_path + "star.png", 'target'),
+            #     'agent': self._load_image(icon_path + "bird.png"),
+            #     'enemy': self._load_image(icon_path + "pig.png")
+            # }
 
             self._images = {
-                'grass': self._load_image(icon_path + "grass.png", 'grass'),
-                'rock': self._load_image(icon_path + "rock.png", 'rock'),
-                'bush': self._load_image(icon_path + "bush.png", 'bush'),
-                'target': self._load_image(icon_path + "star.png", 'target'),
-                'agent': self._load_image(icon_path + "bird.png"),
-                'enemy': self._load_image(icon_path + "pig.png")
+                'grass': self._load_image(os.path.join(icon_path, "grass.png"), 'grass'),
+                'rock': self._load_image(os.path.join(icon_path, "rock.png"), 'rock'),
+                'bush': self._load_image(os.path.join(icon_path, "bush.png"), 'bush'),
+                'target': self._load_image(os.path.join(icon_path, "star.png"), 'target'),
+                'agent': self._load_image(os.path.join(icon_path, "bird.png")),
+                'enemy': self._load_image(os.path.join(icon_path, "pig.png"))
             }
 
             self._font = pygame.font.Font(None, 24)
