@@ -3,6 +3,7 @@ from env.env import *
 
 def astar(state):
     actions = []
+    #agent_start_loc = state.get_agent_position()
     crowd_matrix = [[0 for _ in range(state.get_grid_size()[1])] for _ in range(state.get_grid_size()[0])]
     crowd_matrix[state.get_agent_position()[0]][state.get_agent_position()[1]] = 1
     g = 0
@@ -18,13 +19,13 @@ def astar(state):
         return nearest_star
 
     def heuristic(agent_pos,nearest_star):
-
-        return ((agent_pos[0]-nearest_star[0])**2+(agent_pos[1]-nearest_star[1])**2)**0.5
+        #manhattan_dist = abs(agent_start_loc[0]-state.get_agent_position()[0])+abs(agent_start_loc[1]-state.get_agent_position()[1])
+        return ((agent_pos[0]-nearest_star[0])**2+(agent_pos[1]-nearest_star[1])**2)**0.5 #- manhattan_dist
 
 
 
     def cost_function(position,nearest_star,field_cost):
-            return g+field_cost+heuristic(position,nearest_star)+2*crowd_matrix[position[0]][position[1]]
+            return g+field_cost+10*heuristic(position,nearest_star)+90*crowd_matrix[position[0]][position[1]]
 
 
     def enemy_collision(position):

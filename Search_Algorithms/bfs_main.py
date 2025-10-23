@@ -36,4 +36,4 @@ def bfs_search(state):
 
 
 if __name__ == "__main__":
-    play('easy', bfs_search, delay=100)
+    play('medium', bfs_search, delay=100)
