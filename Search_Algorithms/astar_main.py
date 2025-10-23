@@ -4,8 +4,11 @@ from env.env import *
 
 def astar(state):
     actions = []
-    start_state_location = state.get_agent_position()
+    prev_state = state
+    is_prev_used = False
+    black_list =[]
     g = 0
+    start_state_location = state.get_agent_position()
 
     def nearest_star_finder():
         x = state.get_targets_positions()
@@ -18,13 +21,13 @@ def astar(state):
         return nearest_star
 
     def heuristic(agent_pos,nearest_star):
+        dist = sqrt((agent_pos[0] - nearest_star[0]) ** 2 + (agent_pos[1] - nearest_star[1]) ** 2)
+        start_loc_dist = abs(agent_pos[0] - start_state_location[0]) + abs(agent_pos[1] - start_state_location[1])
+        return dist - start_loc_dist
 
-        dist = sqrt((agent_pos[0]-nearest_star[0])**2+(agent_pos[1]-nearest_star[1])**2)
-        start_loc_dist = abs(agent_pos[0]-start_state_location[0])+abs(agent_pos[1]-start_state_location[1])
-        return dist-start_loc_dist
 
     def cost_function(position,nearest_star):
-            return g+heuristic(position,nearest_star)
+            return g + state.is_bush_position(position)*4 +heuristic(position,nearest_star)
 
 
     def enemy_collision(position):
@@ -33,17 +36,23 @@ def astar(state):
         else:
             return False
 
-    def traversable_blocks():
-        x = state.get_successors()
-        for i in x:
-            if i[2].is_bush_position(i[2].get_agent_position()):
-                x.remove(i)
+    def check_possibility_of_moves(new_list):
+        newer_list = []
+        if len(new_list) >=2:
+            for i in new_list:
+                if i[2].get_agent_position() not in black_list:
+                    newer_list.append(i)
 
-        return x
+        elif len(new_list) == 1:
+            newer_list = new_list
+
+        return newer_list
 
 
-    def router():
-        possible_moves = traversable_blocks()
+
+
+    def router(state):
+        possible_moves = state.get_successors()
         new_list = []
         nearest = nearest_star_finder()
         for i in possible_moves:
@@ -56,22 +65,27 @@ def astar(state):
             elif i[0] == "D" and enemy_collision((state.get_agent_position()[0] + 1,state.get_agent_position()[1])) == 0:
                 new_list.append([i[0], cost_function((state.get_agent_position()[0] + 1,state.get_agent_position()[1]),nearest), i[2]])
         new_list = sorted(new_list, key=lambda x: x[1])
-        if len(actions) != 0:
-            if new_list[0][0] == "L" and actions[-1] == "R" and len(traversable_blocks()) != 1:
-                new_list.pop(0)
-            if new_list[0][0] == "R" and actions[-1] == "L" and len(traversable_blocks()) != 1:
-                new_list.pop(0)
-            if new_list[0][0] == "D" and actions[-1] == "U" and len(traversable_blocks()) != 1:
-                new_list.pop(0)
-            if new_list[0][0] == "U" and actions[-1] == "D" and len(traversable_blocks()) != 1:
-                new_list.pop(0)
-        actions.append(new_list[0][0])
-        return new_list[0][2]
+        new_list = check_possibility_of_moves(new_list)
+
+        if len(new_list)!= 0 :
+            actions.append(new_list[0][0])
+            return new_list[0][2]
+        else:
+            black_list.pop(-1)
+            is_prev_used = True
+            return prev_state
+
+
 
     while state.is_goal_state() == 0:
-        state = router()
-        g += 1
+        while is_prev_used == 0:
+            black_list.append(state.get_agent_position())
+            prev_state = state
 
+        state = router(state)
+
+
+        g += 1
 
 
     return actions
