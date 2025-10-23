@@ -3,6 +3,8 @@ from env.env import *
 
 def astar(state):
     actions = []
+    crowd_matrix = [[0 for _ in range(state.get_grid_size()[1])] for _ in range(state.get_grid_size()[0])]
+    crowd_matrix[state.get_agent_position()[0]][state.get_agent_position()[1]] = 1
     g = 0
 
     def nearest_star_finder():
@@ -22,7 +24,7 @@ def astar(state):
 
 
     def cost_function(position,nearest_star,field_cost):
-            return g+field_cost+heuristic(position,nearest_star)
+            return g+field_cost+heuristic(position,nearest_star)+2*crowd_matrix[position[0]][position[1]]
 
 
     def enemy_collision(position):
@@ -48,11 +50,13 @@ def astar(state):
                 new_list.append([i[0], cost_function((state.get_agent_position()[0] + 1,state.get_agent_position()[1]),nearest,i[1]), i[2]])
         new_list = sorted(new_list, key=lambda x: x[1])
         actions.append(new_list[0][0])
-        return new_list[0][2]
+        return new_list[0][1],new_list[0][2]
 
     while state.is_goal_state() == 0:
-        state = router()
-        g += 1
+        k,state = router()
+        crowd_matrix[state.get_agent_position()[0]][state.get_agent_position()[1]] += 1
+        g +=k
+
 
 
     return actions
