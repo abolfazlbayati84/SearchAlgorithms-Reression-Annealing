@@ -1,9 +1,8 @@
 from collections import deque
-
 from env.env import play
 
 
-def bfs_search(state):
+def bfs(state):
     frontier = deque()
     frontier.append((state, []))
     visited = set()
@@ -36,4 +35,4 @@ def bfs_search(state):
 
 
 if __name__ == "__main__":
-    play('medium', bfs_search, delay=100)
+    play('medium', bfs, delay=100)
