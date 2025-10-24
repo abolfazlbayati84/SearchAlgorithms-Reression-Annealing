@@ -3,7 +3,6 @@ from env.env import *
 
 def astar(state):
     actions = []
-    #agent_start_loc = state.get_agent_position()
     crowd_matrix = [[0 for _ in range(state.get_grid_size()[1])] for _ in range(state.get_grid_size()[0])]
     crowd_matrix[state.get_agent_position()[0]][state.get_agent_position()[1]] = 1
     g = 0
@@ -19,8 +18,7 @@ def astar(state):
         return nearest_star
 
     def heuristic(agent_pos,nearest_star):
-        #manhattan_dist = abs(agent_start_loc[0]-state.get_agent_position()[0])+abs(agent_start_loc[1]-state.get_agent_position()[1])
-        return ((agent_pos[0]-nearest_star[0])**2+(agent_pos[1]-nearest_star[1])**2)**0.5 #- manhattan_dist
+        return ((agent_pos[0]-nearest_star[0])**2+(agent_pos[1]-nearest_star[1])**2)**0.5
 
 
 
