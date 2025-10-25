@@ -75,4 +75,4 @@ def astar(state):
     return actions
 
 if __name__ == "__main__":
-    play('easy', astar, delay=500)
+    play('medium', astar, delay=500)
