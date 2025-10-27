@@ -35,4 +35,4 @@ def bfs(state):
 
 
 if __name__ == "__main__":
-    play('medium', bfs, delay=500)
+    play('easy', bfs, delay=500)
