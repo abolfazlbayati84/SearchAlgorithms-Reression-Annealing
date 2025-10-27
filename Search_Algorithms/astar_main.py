@@ -46,23 +46,29 @@ def astar(state):
     def cost_function(position, nearest_star, field_cost):
         return g + 0.1 * field_cost + heuristic(position, nearest_star) + crowd_matrix[position[0]][position[1]]
 
+    def enemy_collision(position):
+        if state.get_enemy_next_position() == position:
+            return True
+        else:
+            return False
+
     def router():
         possible_moves = state.get_successors()
         new_list = []
         for i in possible_moves:
-            if i[0] == "L":
+            if i[0] == "L" and enemy_collision((state.get_agent_position()[0], state.get_agent_position()[1] - 1)) == 0:
                 new_list.append([i[0], cost_function((state.get_agent_position()[0], state.get_agent_position()[1] - 1),
                                                      target_list[0][0], i[2].get_terrain_cost(
                         (state.get_agent_position()[0], state.get_agent_position()[1] - 1))), i[2]])
-            elif i[0] == "U":
+            elif i[0] == "U" and enemy_collision((state.get_agent_position()[0] - 1, state.get_agent_position()[1])) == 0:
                 new_list.append([i[0], cost_function((state.get_agent_position()[0] - 1, state.get_agent_position()[1]),
                                                      target_list[0][0], i[2].get_terrain_cost(
                         (state.get_agent_position()[0] - 1, state.get_agent_position()[1]))), i[2]])
-            elif i[0] == "R":
+            elif i[0] == "R" and enemy_collision((state.get_agent_position()[0], state.get_agent_position()[1] + 1)) == 0:
                 new_list.append([i[0], cost_function((state.get_agent_position()[0], state.get_agent_position()[1] + 1),
                                                      target_list[0][0], i[2].get_terrain_cost(
                         (state.get_agent_position()[0], state.get_agent_position()[1] + 1))), i[2]])
-            elif i[0] == "D":
+            elif i[0] == "D" and enemy_collision((state.get_agent_position()[0] + 1,state.get_agent_position()[1])) == 0:
                 new_list.append([i[0], cost_function((state.get_agent_position()[0] + 1, state.get_agent_position()[1]),
                                                      target_list[0][0], i[2].get_terrain_cost(
                         (state.get_agent_position()[0] + 1, state.get_agent_position()[1]))), i[2]])
@@ -83,4 +89,4 @@ def astar(state):
 
 
 if __name__ == "__main__":
-    play('medium', astar, delay=50)
+    play('medium', astar, delay=100)
