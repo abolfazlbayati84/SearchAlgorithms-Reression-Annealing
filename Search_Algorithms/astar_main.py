@@ -97,8 +97,10 @@ def bfs_search(initial_state):
     path = []
 
     current_state = initial_state
+    star_counter = 0
     while target_pos:
-        successors = current_state.get_successors(toward_walls=True)
+
+        successors = current_state.get_successors()
         possible_successors = []
         index = 0
 
@@ -108,11 +110,13 @@ def bfs_search(initial_state):
                 bfs_from_state(current_state, initial_value=100, decrement=2)
                 for row in decision_matrix:
                     print(row)
-                print("in the target found pos")
+                star_counter += 1
+                print()
+                print(star_counter)
+                print()
                 break
 
-        successor_copy = successors.copy()
-        for action, cost, next_state in successor_copy:
+        for action, cost, next_state in successors:
             if next_state.get_agent_position() == current_state.get_enemy_next_position() or next_state.get_agent_position() == current_state.get_enemy_position():
                 index += 1
                 print()
@@ -128,6 +132,21 @@ def bfs_search(initial_state):
             index += 1
 
         next_best_state = max(possible_successors, key=lambda x: (x[0], x[1]))
+        #
+        test_counter = 0
+        for successor in possible_successors:
+            if successor[1] < decision_matrix[current_state.get_agent_position()[0]][
+                current_state.get_agent_position()[1]]:
+                test_counter += 1
+        #
+        if test_counter == len(successors):
+            next_best_state = max(possible_successors, key=lambda x: (x[1]))
+
+        for target in target_pos:
+            for successor in possible_successors:
+                if (target[0], target[1]) == (successor[2], successor[3]):
+                    next_best_state = successor
+                    break
 
         action, cost, next_state = successors[next_best_state[4]]
         current_state = next_state
@@ -138,4 +157,4 @@ def bfs_search(initial_state):
 
 
 if __name__ == "__main__":
-    play('easy', bfs_search, delay=300)
+    play('medium', bfs_search, delay=100)
