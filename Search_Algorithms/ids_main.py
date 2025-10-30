@@ -40,4 +40,4 @@ def ids(state):
 
 
 if __name__ == "__main__":
-    play('easy', ids, delay=500)
+    play('easy', ids, delay=10000)
